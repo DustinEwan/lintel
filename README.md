@@ -389,7 +389,8 @@ theorem generated_core_cannot_reach_outer {a b : GeneratedModule}
   core_cannot_reach_outer generatedArchitecture ha hb
 ```
 
-Trust boundary: generated Lean proves deterministic fact/policy checks only. Extraction completeness, runtime behavior, semantic judgment, typed capability choices, strict layering, and runtime/nested subsystem embeddings are not claimed as Lean theorems. `generatedNestedArchitecture` is an identity-embedding sanity instance, not a claim about repository subsystems. Scope coverage includes all scoped paths, including documentation and configuration files, not only source modules. See [docs/limitations.md](docs/limitations.md).
+Trust boundary: generated Lean proves deterministic dependency fact/policy checks only. Extraction completeness, runtime behavior, semantic judgment, typed capability choices, strict layering, root namespace allowlisting, and runtime/nested subsystem embeddings are not claimed as Lean theorems. `generatedNestedArchitecture` is an identity-embedding sanity instance, not a claim about repository subsystems. Scope coverage includes all scoped paths, including documentation and configuration files, not only source modules. See [docs/limitations.md](docs/limitations.md).
+
 
 Toolchain: Lean 4.36.0, pinned in `lintel/lean-toolchain`.
 

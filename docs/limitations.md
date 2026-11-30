@@ -46,14 +46,16 @@ predicates, and mixed-path transitive chains still fail closed through
 
 ## 2. Intentional formal-model trust boundaries
 
-The generated Lean instance proves deterministic fact/policy checks only. These are inputs or assumptions to the model, not properties the model can prove about the repository:
+The generated Lean instance proves deterministic dependency fact/policy checks only. These are inputs or assumptions to the model, not properties the model can prove about the repository:
 
 - extraction completeness;
 - runtime behavior;
 - semantic judgment and decision-model correctness;
 - typed capability choices;
 - strict layering under a policy that permits same-region edges and multiple core regions;
+- root namespace allowlisting;
 - runtime/nested subsystem embeddings.
+
 
 `generatedNestedArchitecture` is an identity-embedding sanity instance, not a claim about repository subsystems. Scope coverage includes all scoped paths, including documentation and configuration files, not only source modules. Do not open implementation issues to “prove” these trust boundaries; that would change what Lintel claims.
 
