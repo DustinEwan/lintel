@@ -45,7 +45,7 @@ python -m pip install -e .
 
 For the 1.0 contract—config v1, lock and baseline schemas, rule IDs,
 fingerprints, CLI/JSON shapes, exit codes, and support policy—see
-[COMPATIBILITY.md](../COMPATIBILITY.md).
+[COMPATIBILITY.md](https://github.com/DustinEwan/lintel/blob/main/COMPATIBILITY.md).
 
 ## Everyday commands
 
@@ -207,9 +207,10 @@ Python parse failures are recorded in an `unparsed` array and reported as `unpar
 
 ## Related documents
 
-- [README.md](../README.md) — overview and quickstart.
+- [README.md](https://github.com/DustinEwan/lintel/blob/main/README.md) — overview and quickstart.
 - [docs/limitations.md](limitations.md) — durable limits and extractor-gap status.
-- [ESCAPE_HATCHES.md](../ESCAPE_HATCHES.md) — exception mechanisms.
-- [SEMANTIC_SCENARIOS.md](../SEMANTIC_SCENARIOS.md) — ambiguity cases requiring judgment.
+- [ESCAPE_HATCHES.md](https://github.com/DustinEwan/lintel/blob/main/ESCAPE_HATCHES.md) — exception mechanisms.
+- [SEMANTIC_SCENARIOS.md](https://github.com/DustinEwan/lintel/blob/main/SEMANTIC_SCENARIOS.md) — ambiguity cases requiring judgment.
 - [semantic-decisions.md](semantic-decisions.md) — decision-model contract and trust boundary.
-- [COMPATIBILITY.md](../COMPATIBILITY.md) — 1.0 config, lock/baseline, rule, fingerprint, CLI/JSON, and support contract.
+- [COMPATIBILITY.md](https://github.com/DustinEwan/lintel/blob/main/COMPATIBILITY.md) — 1.0 config, lock/baseline, rule, fingerprint, CLI/JSON, and support contract.
+

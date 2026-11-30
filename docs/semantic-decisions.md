@@ -96,7 +96,7 @@ provide or fail closed on:
 - dependency graphs and declared adapter mechanisms;
 - config diffs and pre-authorization.
 
-See [SEMANTIC_SCENARIOS.md](../SEMANTIC_SCENARIOS.md) for the scenario catalog
+See [SEMANTIC_SCENARIOS.md](https://github.com/DustinEwan/lintel/blob/main/SEMANTIC_SCENARIOS.md) for the scenario catalog
 and [limitations.md](limitations.md) for extractor status. Replacing native
 extraction with guesswork remains out of scope.
 

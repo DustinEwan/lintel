@@ -2,9 +2,9 @@
 
 This is the status catalog for Lintel's known limits. It is not the place to define exception mechanisms or semantic-judge cases.
 
-- Exception mechanisms live in [ESCAPE_HATCHES.md](../ESCAPE_HATCHES.md).
-- Ambiguity scenarios live in [SEMANTIC_SCENARIOS.md](../SEMANTIC_SCENARIOS.md).
-- Formal-model claims live in [docs/formal-spec.md](formal-spec.md), summarized in [README.md](../README.md).
+- Exception mechanisms live in [ESCAPE_HATCHES.md](https://github.com/DustinEwan/lintel/blob/main/ESCAPE_HATCHES.md).
+- Ambiguity scenarios live in [SEMANTIC_SCENARIOS.md](https://github.com/DustinEwan/lintel/blob/main/SEMANTIC_SCENARIOS.md).
+- Formal-model claims live in [docs/formal-spec.md](formal-spec.md), summarized in [README.md](https://github.com/DustinEwan/lintel/blob/main/README.md).
 - Decision-model scope and audit fields live in [semantic-decisions.md](semantic-decisions.md).
 
 ## 1. Already mitigated
@@ -70,5 +70,5 @@ currently catalogued here.
 Not quick wins:
 
 - `macro_rules!` expansion and generated code require macro expansion, not a regex change.
-- Reflection and runtime DI need explicit declared edges or semantic judgment; see [SEMANTIC_SCENARIOS.md](../SEMANTIC_SCENARIOS.md).
+- Reflection and runtime DI need explicit declared edges or semantic judgment; see [SEMANTIC_SCENARIOS.md](https://github.com/DustinEwan/lintel/blob/main/SEMANTIC_SCENARIOS.md).
 - Cross-package dependency cycles are already rejected by Cargo and TypeScript project references; module-level cycles inside a crate/project are checked by the extractors.

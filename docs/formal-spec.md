@@ -44,4 +44,5 @@ This verifies the **formal model**. The adapters in `lintel/adapters/` bridge re
 
 `generate-lean` instantiates every executable-fact category from the checker in the generated module: core and policy architecture, acyclicity, nested embedding, ports/adapters/inverted calls, multi-core layered regions, use-case purity, declared entrypoints, scope assignments, boundary concerns, wrapper operations, and semantic review state. `MultiCoreLayeredArchitecture` is used because the current policy has several core regions. The current policy also permits same-region edges and multiple core regions, so no strict layered instance is emitted. Typed capability structures and extraction/runtime semantics remain abstract or outside the generated instance.
 
-For the trust boundary, build instructions, and CI coverage, see [README.md](../README.md). For durable limitations, see [docs/limitations.md](limitations.md).
+For the trust boundary, build instructions, and CI coverage, see [README.md](https://github.com/DustinEwan/lintel/blob/main/README.md). For durable limitations, see [docs/limitations.md](limitations.md).
+
