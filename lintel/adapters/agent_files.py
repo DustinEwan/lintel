@@ -64,7 +64,8 @@ Read `lintel.toml` before changing architecture:
 - `[semantic_decision]` — optional decision endpoint and confidence threshold.
 
 Use `lintel explain <rule_id>` for a rule's summary and fix. Use `lintel list-rules`
-for the catalog. Full option details are in `docs/usage.md`.
+for the catalog; use `lintel --help` for command options.
+
 
 ## Hooks and review
 
@@ -73,8 +74,9 @@ for the catalog. Full option details are in `docs/usage.md`.
 - `lintel hook review-request` — list fingerprints and review commands.
 - `lintel hook stop` — final gate; `block: true` means failed.
 
-OMP installs generated hooks in `.omp/hooks/post/lintel.js`. Other harnesses
-should call the same commands directly; see `HARNESS_SETUP.md`.
+Call the hook commands directly from the harness; `HARNESS_SETUP.md` lists
+harness-specific wiring for common tools.
+
 
 ## Rules
 
@@ -84,7 +86,10 @@ should call the same commands directly; see `HARNESS_SETUP.md`.
   contract drift, unparsed source, and baseline errors cannot be accepted away.
 - Every semantic decision requires a reason and a stable fingerprint.
 - The generated Lean instance covers deterministic dependency fact/policy
-  checks; see `docs/limitations.md` for the rest of the trust boundary.
+  checks. Root namespaces, extraction completeness, runtime behavior,
+  semantic judgment, and typed capability choices are trust boundaries, not
+  Lean theorems.
+
 """
 
 
