@@ -3,6 +3,7 @@
 /lintel.baseline.json @architecture-owners
 /AGENTS.md @architecture-owners
 /SKILL.md @architecture-owners
+/COMPATIBILITY.md @architecture-owners
 /HARNESS_SETUP.md @architecture-owners
 /ESCAPE_HATCHES.md @architecture-owners
 /SEMANTIC_SCENARIOS.md @architecture-owners

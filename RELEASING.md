@@ -8,7 +8,7 @@ but never publishes a GitHub Release or a PyPI package.
 ## Preconditions
 
 - Working tree is clean and CI is green on the release commit.
-- `python3 lintel/cli/main.py check --no-cache --format json` reports `[]`.
+- `python3 lintel/cli/main.py check --no-cache --format json` reports `{"violations": [], "proposals": []}`.
 - Root and example contract locks are current:
   ```sh
   python3 lintel/cli/main.py update-lock --check
@@ -29,18 +29,20 @@ but never publishes a GitHub Release or a PyPI package.
 
 ## Version cut
 
-The 1.0 release is a forced MAJOR bump: a normal bump from `0.1.0` produces
-`0.2.0`, not `1.0.0`.
+The `1.0.0` cut was made manually because no public release preceded it; a
+normal bump from `0.1.0` would have produced `0.2.0`. For later releases, use
+the normal Commitizen flow. Pass `--increment PATCH` or `--increment MINOR`
+only when the release needs that specific increment.
 
 1. Preview the release:
    ```sh
-   cz bump --dry-run --yes --increment MAJOR
+   cz bump --dry-run --yes
    ```
 
 2. Apply the release:
    ```sh
-   cz bump --yes --increment MAJOR
-   cz version -p  # must print 1.0.0
+   cz bump --yes
+   cz version -p
    ```
 
    This updates `pyproject.toml` and `CHANGELOG.md` and commits the change with
@@ -113,4 +115,4 @@ Download a published binary, verify its checksum against `SHA256SUMS`, and
 confirm `lintel version` and `lintel check --stages deterministic` work.
 Install `lintel-architecture` from PyPI in a clean virtual environment and
 repeat the version and check commands. Run the installed CLI against each
-example project and confirm all checks return `[]`.
+example project and confirm all checks return `{"violations": [], "proposals": []}`.
