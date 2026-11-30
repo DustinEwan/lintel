@@ -132,7 +132,7 @@ The `core_outward` rule compares that edge with `[layers.core].allowed`.
 
 Exception rules are formalized in [ESCAPE_HATCHES.md](ESCAPE_HATCHES.md). See
 [Deterministic vs semantic findings](#deterministic-vs-semantic-findings) for
-examples, [Semantic scenarios and decision model](#semantic-scenarios-and-decision-model)
+examples, [Semantic decisions and review](#semantic-decisions-and-review)
 for the overview, [SEMANTIC_SCENARIOS.md](SEMANTIC_SCENARIOS.md) for the
 detailed catalog, [docs/semantic-decisions.md](docs/semantic-decisions.md) for
 the model contract, [docs/limitations.md](docs/limitations.md) for status, and
