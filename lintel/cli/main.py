@@ -256,6 +256,9 @@ def main():
     )
     version.add_argument("--format", choices=("text", "json"), default="text")
     update = commands.add_parser("update", help="update the installed CLI")
+    migrate = commands.add_parser("migrate", help="refresh generated project guidance")
+    migrate.add_argument("target", nargs="?", help="project root; defaults to --root")
+
 
     init = commands.add_parser("init", help="scaffold a governed project")
     init.add_argument("--preset", default="clean")
@@ -336,6 +339,14 @@ def main():
         return _version(args, runtime)
     if args.command == "update":
         return _update(args, runtime)
+    if args.command == "migrate":
+        updated = runtime.migrate(args.target)
+        for name in updated:
+            print(f"Updated {name}.")
+        if not updated:
+            print("Project guidance is current.")
+        return 0
+
 
     if args.command == "init":
         runtime.scaffold(args.preset, args.output)

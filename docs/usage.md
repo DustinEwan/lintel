@@ -71,6 +71,8 @@ fingerprints, CLI/JSON shapes, exit codes, and support policy—see
 | List rules (JSON) | `lintel list-rules --format json` |
 | Advisory release check | `lintel version --check` |
 | Upgrade the installed CLI (unreleased) | `lintel update` |
+| Refresh generated guidance in an existing project | `lintel migrate` |
+
 
 
 

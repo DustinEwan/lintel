@@ -624,3 +624,33 @@ class LintelRuntime:
                 if existing and not existing.endswith("\n"):
                     handle.write("\n")
                 handle.write(incremental_cache.CACHE_FILE + "\n")
+
+    def migrate(self, target=None):
+        """Refresh generated guidance in an existing governed project."""
+        root = os.path.abspath(target or self.root)
+        updated = []
+        for name, content in agent_files.FILES.items():
+            path = os.path.join(root, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            if name == "AGENTS.md" and os.path.isfile(path):
+                with open(path, "r", encoding="utf-8") as handle:
+                    existing = handle.read()
+                merged = agent_files.merge_agents(existing).replace(
+                    "`SKILL.md`", "`.lintel/SKILL.md`"
+                )
+                if merged == existing:
+                    continue
+                content = merged
+            elif os.path.isfile(path):
+                with open(path, "r", encoding="utf-8") as handle:
+                    if handle.read() == content:
+                        continue
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            updated.append(name)
+        legacy_skill = os.path.join(root, "SKILL.md")
+        if os.path.isfile(legacy_skill):
+            os.remove(legacy_skill)
+            updated.append("SKILL.md")
+        return tuple(updated)
+

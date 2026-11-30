@@ -37,6 +37,9 @@ lintel check
 lintel version --check
 ```
 
+After upgrading, run `lintel migrate` in an existing project to refresh generated guidance.
+
+
 Installer builds cover Linux and macOS on x86_64 and aarch64; Windows x86_64
 is published on the release page. The PyPI distribution is
 `lintel-architecture` and supports Python 3.11-3.13:

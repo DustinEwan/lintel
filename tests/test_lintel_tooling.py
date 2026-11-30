@@ -1783,6 +1783,28 @@ class AgentInstructionTests(unittest.TestCase):
             self.assertEqual(handle.read(), agent_files.SKILL_MD)
 
 
+class MigrateTests(unittest.TestCase):
+    def test_migrate_refreshes_guidance_and_removes_legacy_skill(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with open(os.path.join(directory, "AGENTS.md"), "w", encoding="utf-8") as handle:
+                handle.write("custom instructions\n\n# Lintel\n\n- Read `SKILL.md`.\n")
+            with open(os.path.join(directory, "SKILL.md"), "w", encoding="utf-8") as handle:
+                handle.write("old skill\n")
+            runtime = LintelRuntime(directory)
+            updated = runtime.migrate()
+            self.assertIn(".lintel/SKILL.md", updated)
+            self.assertIn("SKILL.md", updated)
+            with open(os.path.join(directory, "AGENTS.md"), encoding="utf-8") as handle:
+                agents = handle.read()
+            self.assertIn("custom instructions", agents)
+            self.assertIn("`.lintel/SKILL.md`", agents)
+            with open(os.path.join(directory, ".lintel", "SKILL.md"), encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), agent_files.SKILL_MD)
+            self.assertFalse(os.path.isfile(os.path.join(directory, "SKILL.md")))
+            self.assertEqual(runtime.migrate(), ())
+
+
+
 
 
 class TypeScriptGraphContributorTests(unittest.TestCase):
