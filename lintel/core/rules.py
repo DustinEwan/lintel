@@ -31,7 +31,9 @@ RULES = (
     RuleSpec("scope_convention_mismatch", "Path is assigned to an unexpected scope.", "Correct the scope pattern or move the file."),
     RuleSpec("scope_overlap", "Path matches multiple scopes with equal priority.", "Give one scope a higher priority."),
     RuleSpec("forbidden_scope_edge", "Dependency between scopes is forbidden.", "Move the code or remove the forbidden edge."),
+    RuleSpec("unexpected_root_namespace", "Root directory is not a declared namespace.", "Move the files under an allowed root or declare the namespace in root_rules.allowed."),
     RuleSpec("unscoped_build_artifact", "Build artifact has no build_artifact scope.", "Add the source path to the build_artifact scope."),
+
     RuleSpec("fat_entrypoint", "Entrypoint contains logic beyond composition.", "Move extraction, policy, or workflow logic into the correct layer."),
     RuleSpec("core_outward", "Core depends on an outer layer.", "Invert the dependency through a port."),
     RuleSpec("forbidden_import", "Core imports a forbidden module.", "Remove the import or introduce a port."),

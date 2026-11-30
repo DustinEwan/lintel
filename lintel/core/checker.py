@@ -300,6 +300,23 @@ def check_executables(facts, policy):
 
     return tuple(violations)
 
+def check_root_namespaces(facts, policy):
+    if not policy.root_allowed:
+        return
+    roots = set(policy.root_allowed)
+    seen = set()
+    for path in sorted({item.path for item in facts.scopes}):
+        namespace, separator, _ = path.partition("/")
+        if not separator or namespace in roots or namespace in seen:
+            continue
+        seen.add(namespace)
+        yield violation(
+            "unexpected_root_namespace",
+            f"root namespace {namespace}/ is not declared in root_rules.allowed",
+            location=namespace + "/",
+            namespace=namespace,
+        )
+
 
 def check_scopes(facts, policy):
     violations = []
@@ -910,6 +927,8 @@ def check(facts, policy, decisions=()):
     result.extend(check_scopes(facts, policy))
     result.extend(check_boundary_concerns(facts, policy))
     result.extend(check_helper_laundering(facts, policy, decisions, index))
+    result.extend(check_root_namespaces(facts, policy))
+
     result.extend(check_semantic_review(facts, policy, decisions, index))
     result.extend(check_use_cases(facts, policy))
     result.extend(check_wrapper_operations(facts, policy))

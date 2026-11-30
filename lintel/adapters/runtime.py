@@ -560,6 +560,12 @@ class LintelRuntime:
             "[scope_rules.conventions]",
             '"tests/fixtures/" = "fixture"',
             '"tests/" = "test"',
+            "",
+            "[root_rules]",
+            "allowed = ["
+            + ", ".join(f'"{name}"' for name in (*data["directories"], "tests"))
+            + "]",
+
         ]
         for index, layer in enumerate(data["layers"]):
             lines.extend(

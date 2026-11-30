@@ -2262,5 +2262,26 @@ class AnalyzerComparisonTests(unittest.TestCase):
             )
         )
 
+
+class RootNamespaceTests(unittest.TestCase):
+    POLICY = replace(
+        real_policy(), root_allowed=("core", "external"), executables=()
+    )
+
+    def _rules(self, *paths):
+        facts = FactSet(
+            scopes=tuple(ScopeAssignment(path, "external") for path in paths)
+        )
+        return {item.rule for item in check(facts, self.POLICY)}
+
+    def test_unknown_root_namespace_is_reported_once(self):
+        rules = self._rules("api/openapi.json", "api/client.py")
+        self.assertEqual(rules, {"unexpected_root_namespace"})
+
+    def test_allowed_root_namespaces_pass(self):
+        rules = self._rules("external/db/schema.sql", "core/adapters/api.py")
+        self.assertEqual(rules, set())
+
+
 if __name__ == "__main__":
     unittest.main()

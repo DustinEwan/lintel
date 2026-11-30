@@ -47,6 +47,21 @@ excluded_scopes = ["fixture", "test", "example", "generated", "vendor", "install
 "tests/" = "test"
 "examples/" = "example"
 
+[root_rules]
+allowed = [
+  ".github",
+  ".githooks",
+  ".lake",
+  ".omp",
+  "docs",
+  "examples",
+  "external",
+  "lintel",
+  "tests",
+
+  "tools",
+]
+
 [boundary_concerns.entrypoint_only]
 
 [boundary_concerns.mechanism]

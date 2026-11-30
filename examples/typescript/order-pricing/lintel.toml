@@ -34,6 +34,10 @@ excluded_scopes = ["fixture", "test", "generated", "vendor"]
 "tests/" = "test"
 "tests/fixtures/" = "fixture"
 
+[root_rules]
+allowed = ["src", "tests"]
+
+
 [layers.core]
 priority = 20
 core = true

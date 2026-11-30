@@ -17,7 +17,9 @@ TOP_LEVEL_KEYS = {
     "executables",
     "build_artifacts",
     "boundary_concerns",
+    "root_rules",
     "scope_rules",
+
     "wrapper_rules",
     "use_cases",
     "analysis",
@@ -31,6 +33,8 @@ EXECUTABLE_KEYS = {"name", "path", "owner"}
 BUILD_ARTIFACT_KEYS = {"source", "wrapper"}
 BOUNDARY_KEYS = {"allowed_regions"}
 SCOPE_RULE_KEYS = {"forbidden_edges", "conventions", "excluded_scopes"}
+
+ROOT_RULE_KEYS = {"allowed"}
 WRAPPER_KEYS = {"allowed_imports", "forbidden_imports", "allowed_commands"}
 USE_CASE_KEYS = {"allowed_imports"}
 
@@ -333,6 +337,25 @@ def validate_config(config, root=None):
         _check_keys(table, BOUNDARY_KEYS, f"boundary_concerns.{category}", violations)
 
     scope_rules = config.get("scope_rules", {})
+
+    root_rules = config.get("root_rules", {})
+    _check_keys(
+        root_rules,
+        ROOT_RULE_KEYS,
+        "root_rules",
+        violations,
+    )
+    allowed_roots = _string_list(
+        root_rules.get("allowed"), "allowed", "root_rules"
+    )
+    if not allowed_roots:
+        violations.append(
+            _make_violation(
+                "config_invalid", "root_rules.allowed must not be empty",
+                location="root_rules.allowed",
+            )
+        )
+
     _check_keys(scope_rules, SCOPE_RULE_KEYS, "scope_rules", violations)
     conventions = scope_rules.get("conventions", {})
     if not isinstance(conventions, dict):
@@ -450,6 +473,11 @@ def policy_from_config(config):
     paths = config.get("paths", {})
     scopes = config.get("scopes", {})
     scope_rules = config.get("scope_rules", {})
+    root_rules = config.get("root_rules", {})
+    allowed_roots = _string_list(
+        root_rules.get("allowed"), "allowed", "root_rules"
+    )
+
     boundary = config.get("boundary_concerns", {})
     wrapper_rules = config.get("wrapper_rules", {})
     use_cases = config.get("use_cases", {})
@@ -523,4 +551,6 @@ def policy_from_config(config):
                 else {}
             ),
         },
+        "root_allowed": allowed_roots,
+
     }

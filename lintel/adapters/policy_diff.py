@@ -122,6 +122,13 @@ def _policy_weakened(before, after):
         _values(after, "scope_rules", "excluded_scopes"),
     ):
         return True
+
+    if _expanded(
+        _values(before, "root_rules", "allowed"),
+        _values(after, "root_rules", "allowed"),
+    ):
+        return True
+
     before_layers = before.get("layers", {})
     after_layers = after.get("layers", {})
     for name, layer in before_layers.items():

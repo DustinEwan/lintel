@@ -90,6 +90,22 @@ lintel init --preset clean --output /path/to/new-project
 
 Each scaffold includes `AGENTS.md`, `SKILL.md`, and `HARNESS_SETUP.md`.
 
+## Root namespaces
+
+`[root_rules] allowed` declares the directory names permitted at the project
+root. A file under any other root namespace produces `unexpected_root_namespace`;
+root-level files are unaffected. The check reports each unknown namespace once,
+not once per file.
+
+```toml
+[root_rules]
+allowed = ["docs", "examples", "external", "lintel", "tools"]
+```
+
+This keeps owned artifacts inside declared roots. For example, `./api/openapi.json`
+and `./db/schema.sql` fail unless `api` and `db` are explicitly declared.
+
+
 ## Fact collection
 
 Fact collection runs in process. Tree-sitter analyzers emit normalized

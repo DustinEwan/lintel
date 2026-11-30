@@ -197,6 +197,8 @@ class Policy:
     source_suffixes: tuple[str, ...] = ()
     semantic_decision: dict[str, Any] = field(default_factory=dict)
 
+    root_allowed: tuple[str, ...] = ()
+
 
 @dataclass(frozen=True)
 class Violation:
@@ -557,6 +559,8 @@ def policy_from_dict(data):
             key: value
             for key, value in data.get("semantic_decision", {}).items()
         },
+
+        root_allowed=tuple(data.get("root_allowed", ())),
     )
 
 
