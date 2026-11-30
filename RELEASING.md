@@ -80,9 +80,10 @@ Each runner builds its standalone binary and smoke-tests it locally with
 ### Publishing
 
 - GitHub Release assets include all binaries, their SHA256 sums aggregated in
-  `SHA256SUMS`, `lintel-install.sh` (also hashed into `SHA256SUMS`), and a build
-  provenance attestation for the checksum file and installer. Unmatched asset
-  patterns fail the release.
+  `SHA256SUMS`, and `lintel-install.sh` (also hashed into `SHA256SUMS`). The
+  workflow records a build provenance attestation for `SHA256SUMS` and the
+  installer in the repository's attestations. Unmatched asset patterns fail
+  the release.
 - PyPI publishing uses `pypa/gh-action-pypi-publish` with the protected `pypi`
   environment and Trusted Publishing; no API token is read.
 
