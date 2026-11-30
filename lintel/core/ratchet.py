@@ -1,5 +1,6 @@
 """Pure baseline comparison for the architecture violation ratchet."""
 
+import hashlib
 import json
 import re
 
@@ -7,6 +8,20 @@ from .model import Violation
 from .rules import is_baselineable
 
 _TRAILING_LINE = re.compile(r"(?::\d+)+$")
+_NON_IDENTITY_FIELDS = frozenset(
+    {
+        "fix",
+        "message",
+        "fingerprint",
+        "graph_state_hash",
+        "decision",
+        "decision_confidence",
+        "decision_model",
+        "decision_schema_version",
+        "evidence_hash",
+        "state_hash",
+    }
+)
 
 
 def canonical_bytes(value):
@@ -22,38 +37,40 @@ def normalize_location(location):
 def fingerprint(item):
     data = dict(item)
     data["location"] = normalize_location(data.get("location", ""))
-    keys = ("rule", "from", "to", "location", "source", "module", "target")
-    if data.get("rule") == "semantic_review":
-        keys += ("line", "reason")
-    import hashlib
-
-    stable = {key: data[key] for key in keys if key in data}
+    stable = {
+        key: value
+        for key, value in data.items()
+        if key not in _NON_IDENTITY_FIELDS
+    }
     return hashlib.sha256(canonical_bytes(stable)).hexdigest()
 
 
 def violation_fingerprint(violation):
-    return fingerprint(
-        {"rule": violation.rule, **violation.fields}
-    )
+    return fingerprint({"rule": violation.rule, **violation.fields})
 
 
 def compare_baseline(violations, accepted, live_fingerprints=()):
-    accepted_map = {
-        item.get("fingerprint", fingerprint(item)): item
-        for item in accepted
-        if is_baselineable(item.get("rule", item.get("violation_rule", "")))
-    }
-    current_map = {
-        violation_fingerprint(item): item for item in violations
-    }
+    accepted_by_key = {}
+    for item in accepted:
+        rule = item.get("rule", item.get("violation_rule", ""))
+        if not is_baselineable(rule):
+            continue
+        key = item.get("fingerprint") or fingerprint(item)
+        accepted_by_key.setdefault(key, item)
+
+    live = set(live_fingerprints)
+    observed = set()
     result = []
 
-    for key, item in current_map.items():
+    for item in violations:
+        key = violation_fingerprint(item)
+        observed.add(key)
         if not is_baselineable(item.rule):
             result.append(item)
             continue
-        if key in accepted_map:
+        if key in accepted_by_key:
             continue
+        result.append(item)
         result.append(
             Violation(
                 "baseline_violation",
@@ -68,8 +85,8 @@ def compare_baseline(violations, accepted, live_fingerprints=()):
             )
         )
 
-    for key, item in accepted_map.items():
-        if key in current_map or key in live_fingerprints:
+    for key, item in accepted_by_key.items():
+        if key in observed or key in live:
             continue
         result.append(
             Violation(

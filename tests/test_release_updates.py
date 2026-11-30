@@ -1,11 +1,19 @@
 import pathlib
 import tempfile
 import unittest
+from importlib.metadata import PackageNotFoundError
 from unittest.mock import patch
 
-from lintel.adapters import release
 from lintel.adapters import contract_lock
-from lintel.core.version import is_newer, parse_version, version_status
+from lintel.adapters import release
+from lintel.core.version import (
+    is_newer,
+    parse_pep440,
+    parse_version,
+    release_channel,
+    version_key,
+    version_status,
+)
 
 
 class VersionStatusTests(unittest.TestCase):
@@ -28,6 +36,41 @@ class VersionStatusTests(unittest.TestCase):
     def test_equal_or_older_release_does_not_report_update(self):
         self.assertFalse(version_status("1.0.0", "1.0.0")["update_available"])
         self.assertFalse(version_status("1.0.0", "0.9.0")["update_available"])
+
+    def test_prerelease_channel_is_ordered_before_final(self):
+        self.assertEqual(release_channel("1.0.0-rc1"), "prerelease")
+        self.assertEqual(release_channel("1.0.0"), "stable")
+        self.assertNotEqual(version_key("1.0.0-rc1"), version_key("1.0.0"))
+        self.assertFalse(version_status("1.0.0", "1.0.0-rc1")["update_available"])
+        self.assertTrue(version_status("1.0.0-rc1", "1.0.0")["update_available"])
+        self.assertTrue(is_newer("1.0.0-rc1", "1.0.0-rc2"))
+        self.assertFalse(version_status("1.0.0-rc1", "1.0.0-rc2", channel="stable")["update_available"])
+
+    def test_pep440_comparison_handles_post_dev_and_local(self):
+        self.assertTrue(is_newer("1.0.dev1", "1.0a1"))
+        self.assertTrue(is_newer("1.0rc1", "1.0"))
+        self.assertTrue(is_newer("1.0", "1.0.post1"))
+        self.assertTrue(is_newer("1.0", "1.0+build.7"))
+        self.assertFalse(is_newer("1.0.0", "1.0"))
+        self.assertIsNone(parse_pep440("not-a-version"))
+
+    def test_installed_version_ignores_unrelated_lintel_distribution(self):
+        consulted = []
+
+        def missing(name):
+            consulted.append(name)
+            raise PackageNotFoundError(name)
+
+        with (
+            patch.object(release.build_info, "VERSION", None),
+            patch.object(release, "distribution", side_effect=missing),
+        ):
+            self.assertEqual(release.installed_version("/nonexistent"), "unknown")
+            self.assertEqual(release.install_info("/nonexistent")["version"], "unknown")
+        self.assertEqual(consulted, ["lintel-architecture"] * 3)
+
+    def test_distribution_names_only_contains_canonical_package(self):
+        self.assertEqual(release.DISTRIBUTION_NAMES, ("lintel-architecture",))
 
 
     def test_installed_version_falls_back_to_source_pyproject(self):

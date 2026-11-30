@@ -6,7 +6,7 @@ PRESETS = {
         "directories": ("ports", "core", "adapters", "infrastructure", "entrypoints"),
     },
     "hexagonal": {
-        "layers": ("ports", "core", "platform", "adapters", "infrastructure", "entrypoints"),
+        "layers": ("domain", "application", "ports", "adapters", "entrypoints"),
         "directories": ("domain", "application", "ports", "adapters", "entrypoints"),
     },
     "onion": {

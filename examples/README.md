@@ -9,14 +9,23 @@ Small inward-architecture teaching projects. Each `order-pricing` example reads 
 | Rust | [order-pricing](rust/order-pricing/README.md) | Same domain with Rust modules and traits |
 | TypeScript | [order-pricing](typescript/order-pricing/README.md) | Same domain with ES modules and TypeScript interfaces |
 
-Check one example from the repository root:
+Check one example from the repository root with the installed CLI:
 
 ```sh
-python3 lintel/cli/main.py --root examples/<language>/order-pricing check
+lintel --root examples/<language>/order-pricing check --stages deterministic --format json
+lintel --root examples/<language>/order-pricing check --format json
 ```
+
+From a source checkout, the contributor-only equivalent is
+`python3 lintel/cli/main.py --root examples/<language>/order-pricing check`.
 
 The repository root assigns `examples/**` to the excluded `example` scope. Each example is therefore checked from its own root, with its own `lintel.toml`, `lintel.lock`, and `lintel.baseline.json`.
 
-Clean examples need no decision provider. A new semantic review finding needs a configured provider for the initial proposal; after `lintel review` records an accepted decision, subsequent checks run offline.
+Clean examples need no decision provider. A new semantic review finding needs a
+configured provider for the initial proposal, or a human `lintel review` record
+without a proposal; `lintel check --stages deterministic` runs offline. After a
+decision is recorded, subsequent checks run offline.
 
-For full command behavior and the decision model, see [usage](../docs/usage.md), [semantic decisions](../docs/semantic-decisions.md), and [semantic scenarios](../SEMANTIC_SCENARIOS.md).
+For full command behavior and the 1.0 contract, see [usage](../docs/usage.md),
+[compatibility](../COMPATIBILITY.md), [semantic decisions](../docs/semantic-decisions.md),
+and [semantic scenarios](../SEMANTIC_SCENARIOS.md).

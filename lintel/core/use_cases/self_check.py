@@ -51,7 +51,7 @@ def run_self_check(
         live = frozenset(
             item.fingerprint for item in decisions if is_accepting(item.decision)
         )
-        violations += contract.apply_baseline(violations, live)
+        violations = contract.apply_baseline(violations, live)
     return SelfCheckResult(
         facts=checked_facts, violations=violations, proposals=proposals
     )

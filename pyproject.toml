@@ -4,19 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lintel-architecture"
-version = "0.1.0"
+version = "1.0.0"
 description = "Architecture governance for agentic codebases"
 authors = [{ name = "Dustin Ewan" }]
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 keywords = ["architecture", "cli", "governance", "static-analysis"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Environment :: Console",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
   "Topic :: Software Development :: Quality Assurance",
 ]
 readme = "README.md"
@@ -35,7 +38,8 @@ dev = ["commitizen==4.20.1"]
 Homepage = "https://github.com/DustinEwan/lintel"
 Repository = "https://github.com/DustinEwan/lintel"
 Issues = "https://github.com/DustinEwan/lintel/issues"
-
+Documentation = "https://github.com/DustinEwan/lintel#readme"
+Changelog = "https://github.com/DustinEwan/lintel/blob/main/CHANGELOG.md"
 [project.scripts]
 lintel = "lintel.cli.main:main"
 

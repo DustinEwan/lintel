@@ -38,19 +38,22 @@ npm start -- --order order.json [--catalog prices.json]
 
 ## Check
 
-From the repository root:
+From the repository root with the installed CLI:
 
 ```sh
-python3 lintel/cli/main.py --root examples/typescript/order-pricing check --stages deterministic --format json
-python3 lintel/cli/main.py --root examples/typescript/order-pricing check --format json
+lintel --root examples/typescript/order-pricing check --stages deterministic --format json
+lintel --root examples/typescript/order-pricing check --format json
 ```
+
+From a source checkout, the contributor-only equivalent replaces `lintel` with
+`python3 lintel/cli/main.py`.
 
 ## Expected results
 
 | Invocation | Expected `lintel check` rule IDs |
 | --- | --- |
-| Clean tree, deterministic stages | no findings; JSON output `[]` |
-| Clean tree, default stages | no findings; JSON output `[]` |
+| Clean tree, deterministic stages | no findings; JSON output `{"violations": [], "proposals": []}` |
+| Clean tree, default stages | no findings; JSON output `{"violations": [], "proposals": []}` |
 
 ## Drift in a temporary copy
 
@@ -58,12 +61,11 @@ Inject each change only in a temporary copy; keep the committed tree clean.
 
 | Change made in a temporary copy | Expected rule IDs |
 | --- | --- |
-| Clean tree, deterministic check | no findings; JSON output `[]` |
+| Clean tree, deterministic check | no findings; JSON output `{"violations": [], "proposals": []}` |
 | Add an import/use from `core` to `adapters` | `core_outward`, `edge_not_allowed`; with lock enabled also `baseline_violation` |
 | Add argv parsing to an adapter | `adapter_cli_concern`; with lock enabled also `baseline_violation` |
-| Add `print`/`console.log`/env access to core | `core_cli_concern`; with lock enabled also `baseline_violation` |
+| Add `console.log` or `process.env` access to core | `core_cli_concern`; with lock enabled also `baseline_violation` |
 | TypeScript: write `/process\.argv/` as a regex literal in an adapter | no finding; replace it with real `process.argv` use → `adapter_cli_concern` |
-| TypeScript: add an unenumerated CLI framework decorator in core | no finding; use the Python alias or Rust macro row to exercise `semantic_review` |
 | Change the source after accepting a semantic review | the new finding is not in the accepted baseline → `baseline_violation`; no additional rule ID is claimed for a removed accepted entry |
 
 Use [usage](../../../docs/usage.md) and [semantic decisions](../../../docs/semantic-decisions.md) for the command and decision-model contracts.

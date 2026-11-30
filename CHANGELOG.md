@@ -1,3 +1,23 @@
+## 1.0.0 (2026-11-29)
+
+First public release.
+
+### Feat
+
+- **graph**: add governed impact, concerns, and review-drift queries
+- add standalone binaries, checksums, installer, and advisory version checks
+- publish a stable contract for config, locks, baseline rules, and JSON output
+
+### Fix
+
+- distinguish findings by rule-specific identity fields and preserve duplicates
+- gate publishing on preflight checks and tag/version validation
+- reconcile installed-CLI documentation and examples
+
+### Breaks
+
+- fingerprint format is now rule-specific; baselines from pre-release builds must be regenerated
+
 ## 0.1.0 (2026-11-28)
 
 ### Feat

@@ -35,7 +35,7 @@ These limits remain true, but Lintel fails closed or provides a reviewed path in
 | SEM-11 Rust `#[cfg]` | Host-known `unix`/`windows` predicates exclude inactive code; custom and feature predicates are unresolved but fail closed with one bounded review when they guard a boundary concern | Feature values are not evaluated from `Cargo.toml` |
 | SEM-12 logging stream handlers | `logging.StreamHandler` and `basicConfig(stream=...)` emit `terminal_io` | Plain logging stays a mechanism concern |
 | SEM-13 test, fixture, and example intent | Known scope prefixes and analyzer review exemptions keep boundary-shaped imports and decorators silent in those paths | Unusual or generated copies still need scope declaration |
-| SEM-15 transitive boundary access | Mechanism concerns propagate over deterministic dependencies and declared wrapper subprocess targets; unresolved declared core wrapper targets emit `semantic_review` | Metadata-only cross-language chains remain outside the fact set |
+| SEM-15 transitive boundary access | Mechanism concerns propagate over deterministic dependencies and declared wrapper subprocess targets; unresolved declared core wrapper targets emit `semantic_review` | Third-party package internals and metadata-only cross-language chains remain outside the fact set |
 | SEM-16 combined policy/concern diff | `git diff HEAD` plus untracked paths pair weakened config with any added concern, including staged and untracked changes | Non-git worktrees and ambiguous diffs stay silent |
 
 The scenarios in `SEMANTIC_SCENARIOS.md` are covered by deterministic facts or
@@ -61,10 +61,9 @@ Concrete demo instances for strict layering, typed capabilities, or nesting woul
 
 ## 3. Implementable extractor gaps
 
-These are local, testable changes in language adapters. Only these gaps have GitHub issues; trust boundaries and ambiguity scenarios stay documentation-only.
-
-| Gap | Issue | Current behavior | Location | Work required |
-| --- | --- | --- | --- | --- |
+These are local, testable changes in language adapters. Trust boundaries and
+ambiguity scenarios stay documentation-only; no quick-win extractor gaps are
+currently catalogued here.
 
 Not quick wins:
 

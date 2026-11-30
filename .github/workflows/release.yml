@@ -5,19 +5,124 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
-    inputs:
-      publish:
-        description: "Publish GitHub Release and PyPI package"
-        type: boolean
-        default: false
-        required: false
 
+# Publishing is only possible from a matching v* tag. Dispatch is a build-only
+# validation run: it never publishes a GitHub Release or a PyPI package.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  verify:
+    name: Release preflight
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          lake-package-directory: lintel
+
+      - name: Install Python dependencies and tools
+        run: python -m pip install ".[dev]" build twine
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: lintel/package-lock.json
+
+      - name: Install extractor dependencies
+        run: npm ci --prefix lintel
+
+      - name: Validate tag against pyproject version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import tomllib
+
+          version = os.environ["TAG"].removeprefix("v")
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))
+          expected = project["project"]["version"]
+          if version != expected:
+              raise SystemExit(
+                  f"tag version {version} does not match pyproject version {expected}"
+              )
+          PY
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check repository architecture
+        run: python lintel/cli/main.py check --no-cache --format json
+
+      - name: Check self facts
+        run: |
+          python lintel/cli/check_self.py --out /tmp/lintel-facts.json
+          python lintel/cli/check_facts.py /tmp/lintel-facts.json --config lintel.toml
+
+      - name: Check root and example contract locks
+        run: |
+          python lintel/cli/main.py update-lock --check
+          for dir in examples/python/order-pricing examples/go/order-pricing examples/rust/order-pricing examples/typescript/order-pricing; do
+            python lintel/cli/main.py --root "$dir" update-lock --check
+          done
+
+      - name: Check example projects
+        run: |
+          for dir in examples/python/order-pricing examples/go/order-pricing examples/rust/order-pricing examples/typescript/order-pricing; do
+            python lintel/cli/main.py --root "$dir" check --stages deterministic --format json
+            python lintel/cli/main.py --root "$dir" check --format json
+          done
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Validate distribution metadata
+        run: twine check dist/*
+
+      - name: Smoke-test wheel in a clean virtual environment
+        shell: bash
+        run: |
+          python -m venv /tmp/lintel-wheel-venv
+          /tmp/lintel-wheel-venv/bin/python -m pip install dist/*.whl
+          /tmp/lintel-wheel-venv/bin/lintel version
+          /tmp/lintel-wheel-venv/bin/lintel check --format json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-distributions
+          path: dist/
+          if-no-files-found: error
+
   build:
     name: Build ${{ matrix.asset }}
+    needs: verify
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -33,6 +138,8 @@ jobs:
             asset: lintel-macos-aarch64
           - runner: windows-latest
             asset: lintel-windows-x86_64.exe
+    permissions:
+      contents: read
     env:
       ASSET: ${{ matrix.asset }}
     steps:
@@ -45,7 +152,7 @@ jobs:
       - name: Install build tools
         run: python -m pip install ".[dev]" "pyinstaller==6.22.3"
 
-      - name: Verify tag version
+      - name: Validate tag against pyproject version
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
@@ -143,19 +250,64 @@ jobs:
           $hash = (Get-FileHash "dist\$env:ASSET" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $env:ASSET" | Set-Content "dist\$env:ASSET.sha256"
 
+      - name: Smoke-test binary (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          BINARY: ${{ matrix.asset }}
+        run: |
+          chmod +x "dist/$BINARY"
+          "dist/$BINARY" version
+          "dist/$BINARY" check --stages deterministic --format json
+
+      - name: Smoke-test binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          BINARY: ${{ matrix.asset }}
+        run: |
+          & "dist\$env:BINARY" version
+          & "dist\$env:BINARY" check --stages deterministic --format json
+
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.asset }}
           path: |
             dist/${{ matrix.asset }}
             dist/${{ matrix.asset }}.sha256
+          if-no-files-found: error
 
   release:
     name: Publish GitHub Release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
+    needs: [verify, build]
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate tag against pyproject version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import tomllib
+
+          version = os.environ["TAG"].removeprefix("v")
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))
+          expected = project["project"]["version"]
+          if version != expected:
+              raise SystemExit(
+                  f"tag version {version} does not match pyproject version {expected}"
+              )
+          PY
+
       - uses: actions/download-artifact@v4
         with:
           pattern: release-*
@@ -166,20 +318,39 @@ jobs:
         run: |
           mkdir -p release
           cp artifacts/lintel-* release/
+          cp lintel-install.sh release/
           cat artifacts/*.sha256 > release/SHA256SUMS
+          sha256sum release/lintel-install.sh >> release/SHA256SUMS
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release/SHA256SUMS
+            release/lintel-install.sh
+          output-path: release/SHA256SUMS.intoto.jsonl
 
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             release/lintel-*
+            release/lintel-install.sh
             release/SHA256SUMS
+            release/SHA256SUMS.intoto.jsonl
           generate_release_notes: true
+          fail_on_unmatched_files: true
 
   pypi:
     name: Publish PyPI package
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
+    needs: [verify, build]
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/lintel-architecture
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -187,11 +358,28 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate tag against pyproject version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import tomllib
+
+          version = os.environ["TAG"].removeprefix("v")
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))
+          expected = project["project"]["version"]
+          if version != expected:
+              raise SystemExit(
+                  f"tag version {version} does not match pyproject version {expected}"
+              )
+          PY
+
       - name: Build distributions
         run: |
           python -m pip install build
           python -m build
 
       - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}

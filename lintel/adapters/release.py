@@ -10,7 +10,8 @@ from urllib.request import Request, urlopen
 from lintel.core import build_info
 
 RELEASES_URL = "https://api.github.com/repos/DustinEwan/lintel/releases/latest"
-DISTRIBUTION_NAMES = ("lintel-architecture", "lintel")
+# `lintel` on PyPI belongs to an unrelated project; never use it here.
+DISTRIBUTION_NAMES = ("lintel-architecture",)
 
 
 def embedded_build_info():

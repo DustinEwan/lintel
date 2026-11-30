@@ -23,6 +23,8 @@ Use this procedure when architecture boundaries may have changed.
 3. For `semantic_review` findings, run `lintel hook review-request` to see
    available decisions, then record one with:
    `lintel review <fingerprint> --decision compliant|violating|needs-human-review --reason <reason>`.
+   A proposal is not required: with no decision provider, run
+   `lintel check --stages deterministic` and record the human decision.
 4. Re-run `lintel check`. A clean result is required before finishing.
 5. When the contract changes intentionally, run `lintel update-lock` and
    review the resulting diff.
@@ -54,6 +56,20 @@ the governed project.
 
 It prints JSON with `block`, `context`, `findings`, and `commands`. Treat
 `block: true` as a failed in-loop check and surface the findings to the user.
+
+Advisory update check: `lintel version --check` reports whether a newer GitHub
+Release is available. It never blocks a hook or edit.
+
+OMP: native discovery loads hook scripts from `.omp/hooks/post/*.js` after
+restarting `omp`. Copy the Lintel repository's `.omp/hooks/post/lintel.js` into
+the governed project to register the hooks. It runs `lintel hook post-edit`
+after `edit`/`write` and `lintel hook stop` when an agent turn settles. Semantic
+findings also trigger `lintel hook review-request`, surfacing fingerprints and
+review commands in tool context and stop logs.
+
+Direct decision path: `/lintel-review <fingerprint> <decision> <reason...>` runs
+`lintel review` in the governed project and refreshes the hook status. It records
+a human decision without requiring a provider proposal.
 
 Claude Code: add a `PostToolUse` hook with matcher `Edit|Write` whose command is
 `lintel hook post-edit`. Add a `Stop` hook with `lintel hook stop`.

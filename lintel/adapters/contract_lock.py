@@ -61,6 +61,19 @@ CHECKER_ARTIFACTS = (
     "cli/main.py",
     "cli/check_facts.py",
     "cli/check_self.py",
+    "__init__.py",
+    "adapters/__init__.py",
+    "cli/__init__.py",
+    "core/__init__.py",
+    "adapters/policy_diff.py",
+    "core/use_cases/semantic_stage.py",
+)
+
+GOVERNANCE_ARTIFACTS = (
+    "AGENTS.md",
+    "COMPATIBILITY.md",
+    "SKILL.md",
+    "HARNESS_SETUP.md",
 )
 
 
@@ -84,13 +97,18 @@ def rule_catalog_digest():
     return digest(canonical_bytes(catalog_data()))
 
 
-def checker_artifact_digest(root):
+def checker_artifact_digest(root, checker_root=None):
     embedded = build_info.CHECKER_ARTIFACT_SHA256
     if embedded:
         return embedded
     hasher = hashlib.sha256()
-    for relative in CHECKER_ARTIFACTS:
-        path = os.path.join(root, relative)
+    sources = [(checker_root or root, item) for item in CHECKER_ARTIFACTS]
+    for item in GOVERNANCE_ARTIFACTS:
+        path = os.path.join(root, item)
+        if os.path.isfile(path):
+            sources.append((root, item))
+    for base, relative in sources:
+        path = os.path.join(base, relative)
         with open(path, "rb") as handle:
             content = handle.read()
         hasher.update(relative.encode("utf-8"))
@@ -125,7 +143,7 @@ def build_lock_data(root, config_path, checker_root=None):
         "schema_version": 1,
         "config_sha256": config_digest(config_path),
         "rule_catalog_sha256": rule_catalog_digest(),
-        "checker_artifact_sha256": checker_artifact_digest(checker_root or root),
+        "checker_artifact_sha256": checker_artifact_digest(root, checker_root),
         "baseline_sha256": baseline_digest(root),
     }
 
@@ -152,9 +170,7 @@ def _violation(field, expected, actual):
     )
 
 
-def verify_lock(root, config_path, locked, checker_root=None):
-    if not locked:
-        return ()
+def verify_lock_data(root, config_path, checker_root=None):
     path = lock_path(root)
     if not os.path.isfile(path):
         return (_violation("lock", "committed lock file", "missing"),)
@@ -170,3 +186,9 @@ def verify_lock(root, config_path, locked, checker_root=None):
         if current.get(key) != value:
             violations.append(_violation(key, value, current.get(key)))
     return tuple(violations)
+
+
+def verify_lock(root, config_path, locked, checker_root=None):
+    if not locked:
+        return ()
+    return verify_lock_data(root, config_path, checker_root)

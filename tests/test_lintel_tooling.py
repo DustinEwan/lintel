@@ -606,7 +606,10 @@ class DiagnosticRendererTests(unittest.TestCase):
         with redirect_stdout(stdout):
             code = cli_main._emit((finding,), "json")
         self.assertEqual(code, 1)
-        self.assertEqual(json.loads(stdout.getvalue()), [violation_to_dict(finding)])
+        self.assertEqual(
+            json.loads(stdout.getvalue()),
+            {"violations": [violation_to_dict(finding)], "proposals": []},
+        )
         self.assertNotIn("labels", stdout.getvalue())
         self.assertNotIn("spans", stdout.getvalue())
 

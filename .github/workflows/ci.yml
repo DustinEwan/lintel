@@ -23,8 +23,12 @@ jobs:
           use-mathlib-cache: false
           lake-package-directory: lintel
   python:
-    name: Architecture checker
+    name: Architecture checker (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,7 +46,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Install Python dependencies
         run: python3 -m pip install -e .
 
@@ -81,7 +85,20 @@ jobs:
           python3 lintel/cli/check_self.py --out /tmp/lintel-facts.json
           python3 lintel/cli/check_facts.py /tmp/lintel-facts.json --config lintel.toml
 
+      - name: Check contract locks
+        run: |
+          python3 lintel/cli/main.py update-lock --check
+          for dir in examples/python/order-pricing examples/go/order-pricing examples/rust/order-pricing examples/typescript/order-pricing; do
+            python3 lintel/cli/main.py --root "$dir" update-lock --check
+          done
+
+      - name: Check example projects
+        run: |
+          for dir in examples/python/order-pricing examples/go/order-pricing examples/rust/order-pricing examples/typescript/order-pricing; do
+            python3 lintel/cli/main.py --root "$dir" check --stages deterministic --format json
+            python3 lintel/cli/main.py --root "$dir" check --format json
+          done
+
       - name: Generate and check Lean instance
         run: |
           python3 lintel/cli/main.py generate-lean --out /tmp/LintelFacts.lean
-

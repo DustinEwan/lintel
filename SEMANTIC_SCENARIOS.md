@@ -98,13 +98,13 @@ Why semantic: `argparse` is imported in one place but used as an entrypoint
 concern from another. The judge must follow the call relationship and decide
 which module owns the concern.
 
-Current behavior: Python `ast` facts emit symbols, import bindings, and call
-sites; the core resolver follows uniquely resolved local calls through helper
-chains and applies the normal boundary rule at each caller. Concerns are
-attributed by symbol span, so a concern after a nested function belongs to the
-outer function. An unresolved call is reported as `semantic_review` only when
-its name matches a locally defined concern-bearing helper; unrelated external
-or dynamic calls stay silent.
+Current behavior: the tree-sitter Python analyzer emits symbols, import
+bindings, and call sites; the derived graph index follows uniquely resolved
+local calls through helper chains and applies the normal boundary rule at each
+caller. Concerns are attributed by symbol span, so a concern after a nested
+function belongs to the outer function. An unresolved call is reported as
+`semantic_review` only when its name matches a locally defined concern-bearing
+helper; unrelated external or dynamic calls stay silent.
 
 Expected judgment: attribute the concern to the module that invokes the helper
 unless ownership is explicitly declared. Resolved Python cases are deterministic;
@@ -264,7 +264,10 @@ dependency is a port implementation.
 Expected judgment: `violation` if core depends on a mechanism leaking through;
 `allowed` only when the dependency is declared as an adapter mechanism.
 
-Current behavior: declared wrapper subprocess targets extend transitive propagation; unresolved declared targets in core wrappers emit one bounded `semantic_review`.
+Current behavior: Lintel does not analyze third-party package internals or
+metadata-only cross-language chains. Within extracted facts, declared wrapper
+subprocess targets extend mechanism-concern propagation; unresolved declared
+targets in core wrappers emit one bounded `semantic_review`.
 
 ### SEM-16 Policy change that tries to legalize a concern
 

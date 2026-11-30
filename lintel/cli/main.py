@@ -55,10 +55,7 @@ def _emit(violations, output_format, proposals=(), facts=None, root="."):
         for item in proposals
     ]
     if output_format == "json":
-        if proposals:
-            print(json.dumps({"violations": data, "proposals": proposal_data}, indent=2))
-        else:
-            print(json.dumps(data, indent=2))
+        print(json.dumps({"violations": data, "proposals": proposal_data}, indent=2))
     elif data:
         print(render_text(data, root=root, facts=facts), end="")
         for item in proposals:
@@ -264,6 +261,7 @@ def main():
 
     lock = commands.add_parser("update-lock", help="rewrite the contract lock")
     lock.add_argument("--config", default="lintel.toml")
+    lock.add_argument("--check", action="store_true", help="verify lock without writing")
 
     baseline = commands.add_parser("accept-baseline", help="accept current violations")
     baseline.add_argument("--config", default="lintel.toml")
@@ -366,6 +364,12 @@ def main():
             print("Checked generated Lean instance.")
         return 0
     if args.command == "update-lock":
+        if args.check:
+            violations = runtime.verify_lock(args.config, True)
+            if violations:
+                return _emit(violations, "text", root=runtime.root)
+            print("OK: contract lock is current")
+            return 0
         runtime.update_lock(args.config)
         print("Updated lintel.lock.")
         return 0

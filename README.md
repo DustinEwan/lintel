@@ -25,20 +25,40 @@ For agents, that turns "keep the architecture clean" into concrete commands and 
 
 ## Install
 
-Download the checksum-verified standalone binary:
+Release 1.0.0 binaries are attached to the
+[v1.0.0 release](https://github.com/DustinEwan/lintel/releases/tag/v1.0.0).
+The checksum-verified installer downloads the binary for the host OS and
+architecture:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/DustinEwan/lintel/main/lintel-install.sh | sh
+curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.0/lintel-install.sh | sh
 lintel check
 ```
 
-No Python installation is required. The shell installer supports Linux and macOS on x86_64 and aarch64; Windows binaries are published on each release page.
+The installer supports Linux and macOS on x86_64 and aarch64 and verifies the
+release `SHA256SUMS`; Windows x86_64 binaries are published on the release page.
+CI checks Python 3.11-3.13 on Ubuntu; macOS and Windows binaries are
+smoke-tested during release, not on every push.
+`lintel version --check` makes an advisory GitHub Releases lookup; it never
+blocks a hook or check.
 
-The source distribution is published as `lintel-architecture`:
+The PyPI distribution is `lintel-architecture` and supports Python 3.11-3.13:
 
 ```sh
 python -m pip install lintel-architecture
 ```
+
+Install from a source checkout only when contributing to Lintel:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+```
+
+For the 1.0 contract—config v1, lock and baseline schemas, rule IDs,
+fingerprints, CLI/JSON shapes, exit codes, and support policy—see
+[COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Formal Lean spec
 
@@ -251,6 +271,25 @@ max_findings = 64
 The config stores only the environment-variable name, not the key. Changing
 the `[semantic_decision]` table requires `lintel update-lock`.
 
+Set the environment variable named by `api_key_env` before running the default
+semantic stage:
+
+```sh
+export OPENROUTER_API_KEY=...
+lintel check --format json
+```
+
+Without a provider, use the offline stage; hooks and CI do the same:
+
+```sh
+lintel check --stages deterministic --format json
+```
+
+A missing key makes the default stage exit 2. Human review works without a
+proposal: `lintel hook review-request` prints finding fingerprints, and
+`lintel review` records the decision even when it reports
+`proposal unavailable: ...` on stderr.
+
 ```sh
 lintel check
 lintel check --stages deterministic
@@ -260,36 +299,41 @@ lintel review <fingerprint> --decision compliant|violating|needs-human-review --
 `lintel review` is the only command that commits an accepted exception and
 updates `lintel.lock`.
 
-### Install and usage
+### Quickstart
 
-Requires Python 3.11+. Install from this source checkout:
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install .
-```
-
-Quickstart:
+Install Lintel first (see [Install](#install)); the commands below use the
+installed `lintel` CLI.
 
 ```sh
 lintel init --preset clean --output /path/to/new-project  # new projects only
 lintel check
+lintel check --stages deterministic --format json
 lintel check --out facts.json
 lintel check facts.json --config lintel.toml
+lintel list-rules --format json
+lintel explain core_outward
 lintel impact --module lintel.core.checker
 lintel concerns --module lintel.core.checker
 lintel review-drift --before facts-before.json
 lintel generate-lean --facts facts.json
 ```
 
-`impact`, `concerns`, and `review-drift` are read-only JSON queries over the
-same `GraphIndex` that `check` uses. They help agents plan changes, trace
-concern propagation, and detect accepted reviews whose graph context changed.
+`init --preset` accepts `clean` (default), `hexagonal`, and `onion`; the
+generated `lintel.toml` is the source of truth for each preset's layers and
+directories. `init` rewrites config, baseline, and lock, so use it only for new
+projects. It also writes `AGENTS.md`, `SKILL.md`, and `HARNESS_SETUP.md`.
+
+`impact`, `concerns`, and `review-drift` are read-only JSON diagnostics over the
+same graph `check` uses; they never gate. Only `check` gates. Their output keys
+and the `list-rules`/`explain` shapes are shown in
+[docs/usage.md](docs/usage.md#short-json-shapes).
 
 `--root` defaults to the current directory; set it only when running elsewhere.
 
-Full command reference, fact collection, lock/cache behavior, and implementation layout are in [docs/usage.md](docs/usage.md). Wire generated hooks into a harness with [HARNESS_SETUP.md](HARNESS_SETUP.md). The installed CLI uses tree-sitter analyzers with a boot-safe native fallback.
+Full command reference, fact collection, lock/cache behavior, and implementation
+layout are in [docs/usage.md](docs/usage.md). Wire generated hooks into a harness
+with [HARNESS_SETUP.md](HARNESS_SETUP.md). The installed CLI uses tree-sitter
+analyzers with a boot-safe native fallback.
 
 ## Agent and harness integration
 
@@ -338,7 +382,7 @@ lintel review <fingerprint> --decision compliant --reason "port is intentionally
 Every decision requires a reason and updates the baseline and lock through a
 reviewable diff.
 
-Dogfooding runs the same check on this repo:
+For contributors, dogfooding runs the same check on this repo:
 
 ```sh
 python3 lintel/cli/check_self.py
