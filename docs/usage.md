@@ -68,6 +68,7 @@ fingerprints, CLI/JSON shapes, exit codes, and support policy—see
 | List rules (JSON) | `lintel list-rules --format json` |
 | Advisory release check | `lintel version --check` |
 | Upgrade the installed CLI | `lintel update` |
+| Refresh generated guidance in an existing project | `lintel migrate` |
 
 `check --out facts.json` writes merged facts only after config and lock validation succeed. Rechecking a facts file with `--config`—the default `lintel.toml` or an explicit path—validates the lock and applies the baseline. `--policy` is fixture compatibility and skips lock and baseline handling.
 
