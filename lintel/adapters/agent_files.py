@@ -64,7 +64,8 @@ Read `lintel.toml` before changing architecture:
 - `[semantic_decision]` — optional decision endpoint and confidence threshold.
 
 Use `lintel explain <rule_id>` for a rule's summary and fix. Use `lintel list-rules`
-for the catalog; use `lintel --help` for command options.
+for the catalog; full details are at https://dustinewan.github.io/lintel/usage.html.
+
 
 
 ## Hooks and review
@@ -87,8 +88,9 @@ harness-specific wiring for common tools.
 - Every semantic decision requires a reason and a stable fingerprint.
 - The generated Lean instance covers deterministic dependency fact/policy
   checks. Root namespaces, extraction completeness, runtime behavior,
-  semantic judgment, and typed capability choices are trust boundaries, not
-  Lean theorems.
+  semantic judgment, and typed capability choices are trust boundaries; see
+  https://dustinewan.github.io/lintel/limitations.html.
+
 
 """
 
