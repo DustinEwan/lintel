@@ -34,6 +34,8 @@ architecture:
 ```sh
 curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.1/lintel-install.sh | sh
 lintel check
+lintel version --check
+lintel update
 ```
 
 Installer builds cover Linux and macOS on x86_64 and aarch64; Windows x86_64

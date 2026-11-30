@@ -199,6 +199,36 @@ def _version(args, runtime):
     return 0
 
 
+def _update(args, runtime):
+    info = release_adapter.install_info(ROOT)
+    if info["channel"] == "editable":
+        print("editable installs are managed from source; update the checkout instead")
+        return 1
+    try:
+        latest = release_adapter.latest_release()
+    except release_adapter.ReleaseError as error:
+        print(f"update failed: {error}", file=sys.stderr)
+        return 1
+    status = version_status(info["version"], latest["version"])
+    if not status["update_available"]:
+        print(f"lintel {info['version']} is up to date")
+        return 0
+    try:
+        if info["channel"] == "package":
+            release_adapter.upgrade_package()
+        elif os.name == "nt":
+            print(release_adapter.windows_update_instructions(latest))
+            return 0
+        else:
+            release_adapter.update_binary(latest, sys.executable)
+    except release_adapter.ReleaseError as error:
+        print(f"update failed: {error}", file=sys.stderr)
+        return 1
+    print(f"updated lintel {info['version']} -> {latest['version']}")
+    return 0
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=os.getcwd(), help="governed project root")
@@ -225,6 +255,8 @@ def main():
         "--check", action="store_true", help="check GitHub Releases for a newer version"
     )
     version.add_argument("--format", choices=("text", "json"), default="text")
+    update = commands.add_parser("update", help="update the installed CLI")
+
     init = commands.add_parser("init", help="scaffold a governed project")
     init.add_argument("--preset", default="clean")
     init.add_argument("--output", default=".")
@@ -302,6 +334,9 @@ def main():
         return _check(args, runtime)
     if args.command == "version":
         return _version(args, runtime)
+    if args.command == "update":
+        return _update(args, runtime)
+
     if args.command == "init":
         runtime.scaffold(args.preset, args.output)
         print(f"Scaffolded {args.output} with the {args.preset} preset.")

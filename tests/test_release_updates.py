@@ -1,13 +1,18 @@
 import pathlib
 import tempfile
 import unittest
+import json
+
+import unittest.mock
 from importlib.metadata import PackageNotFoundError
 from unittest.mock import patch
+
 
 from lintel.adapters import contract_lock
 from lintel.adapters import release
 from lintel.core.version import (
     is_newer,
+
     parse_pep440,
     parse_version,
     release_channel,
@@ -71,6 +76,48 @@ class VersionStatusTests(unittest.TestCase):
 
     def test_distribution_names_only_contains_canonical_package(self):
         self.assertEqual(release.DISTRIBUTION_NAMES, ("lintel-architecture",))
+
+    def test_latest_release_exposes_assets(self):
+        payload = {
+            "tag_name": "v1.2.3",
+            "html_url": "https://example.test/release",
+            "published_at": "2026-11-30T00:00:00Z",
+            "assets": [
+                {"name": "SHA256SUMS", "browser_download_url": "https://example.test/SHA256SUMS"}
+            ],
+        }
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(payload).encode()
+        with patch.object(release, "urlopen", return_value=response):
+            latest = release.latest_release()
+        self.assertEqual(latest["version"], "1.2.3")
+        self.assertEqual(latest["assets"]["SHA256SUMS"], "https://example.test/SHA256SUMS")
+
+    def test_update_binary_rejects_checksum_mismatch(self):
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value.read.side_effect = [
+            b"updated",
+            b"0000000000000000000000000000000000000000000000000000000000000000  lintel-linux-x86_64\n",
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            executable = pathlib.Path(directory) / "lintel"
+            executable.write_bytes(b"original")
+            with patch.object(release, "binary_asset_name", return_value="lintel-linux-x86_64"), patch.object(
+                release, "urlopen", return_value=response
+            ):
+                with self.assertRaises(release.ReleaseError):
+                    release.update_binary(
+                        {
+                            "assets": {
+                                "lintel-linux-x86_64": "https://example.test/binary",
+                                "SHA256SUMS": "https://example.test/SHA256SUMS",
+                            }
+                        },
+                        str(executable),
+                    )
+            self.assertEqual(executable.read_bytes(), b"original")
+
+
 
 
     def test_installed_version_falls_back_to_source_pyproject(self):
