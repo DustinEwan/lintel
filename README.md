@@ -49,29 +49,44 @@ Source-checkout installation is for contributors; see
 
 ## Quickstart
 
+These commands use the installed `lintel` CLI (see [Install](#install)).
+
+Start with a new project scaffold:
+
 ```sh
-lintel init --preset clean --output /path/to/new-project  # new projects only
-lintel check
-lintel check --stages deterministic --format json
-lintel check --out facts.json
-lintel check facts.json --config lintel.toml
-lintel list-rules --format json
-lintel explain core_outward
-lintel impact --module lintel.core.checker
-lintel concerns --module lintel.core.checker
-lintel review-drift --before facts-before.json
-lintel generate-lean --facts facts.json
+lintel init --preset clean --output my-project
+cd my-project
 ```
 
-`impact`, `concerns`, and `review-drift` are read-only JSON queries over the
-same `GraphIndex` that `check` uses. They help agents plan changes, trace
-concern propagation, and detect accepted reviews whose graph context changed.
+`init` writes `lintel.toml`, an empty baseline, `lintel.lock`, and harness
+instructions. It is for new projects only; it rewrites those files.
+
+Run the gate from the project root:
+
+```sh
+lintel check
+```
+
+A clean check prints `{"violations": [], "proposals": []}` and exits 0. New
+findings exit 1 with the rule, location, and fix. After an intentional config
+or policy change, run `lintel update-lock` and review the lock diff.
+
+When you need to see what was extracted, write facts and recheck them:
+
+```sh
+lintel check --out facts.json
+lintel check facts.json --config lintel.toml
+```
+
+For ambiguous findings, `lintel hook review-request` lists fingerprints and
+`lintel review <fingerprint> --decision <decision> --reason <reason>` records
+the human decision; see [Semantic decisions and review](#semantic-decisions-and-review).
 
 `--root` defaults to the current directory; set it only when running elsewhere.
 
-Full command reference, fact collection, lock/cache behavior, and implementation
-layout are in [docs/usage.md](docs/usage.md). Wire generated hooks into a
-harness with [HARNESS_SETUP.md](HARNESS_SETUP.md).
+Full command reference, read-only graph queries, and implementation layout are
+in [docs/usage.md](docs/usage.md). Wire generated hooks into a harness with
+[HARNESS_SETUP.md](HARNESS_SETUP.md).
 
 ## How checks work
 
