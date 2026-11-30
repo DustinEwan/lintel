@@ -1778,6 +1778,11 @@ class AgentInstructionTests(unittest.TestCase):
             with open(os.path.join(directory, "HARNESS_SETUP.md"), encoding="utf-8") as handle:
                 self.assertIn("lintel hook", handle.read())
 
+    def test_repository_skill_matches_generated_template(self):
+        with open(os.path.join(ROOT, ".lintel", "SKILL.md"), encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), agent_files.SKILL_MD)
+
+
 
 
 class TypeScriptGraphContributorTests(unittest.TestCase):
