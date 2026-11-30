@@ -327,6 +327,22 @@ class PolicyDiffScenarioTests(unittest.TestCase):
             reviews = policy_diff.detect(directory, FactSet())
             self.assertEqual(reviews, ())
 
+    def test_sem16_root_allowlist_expansion_is_reviewed_without_concern(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self._repository(directory)
+            with open(os.path.join(directory, "lintel.toml"), "w", encoding="utf-8") as handle:
+                handle.write(
+                    "[boundary_concerns.entrypoint_only]\n"
+                    "allowed_regions = [\"entrypoints\"]\n"
+                    "\n"
+                    "[root_rules]\n"
+                    "allowed = [\"api\"]\n"
+                )
+            reviews = policy_diff.detect(directory, FactSet())
+            self.assertEqual(len(reviews), 1)
+            self.assertIn("root namespace allowlist expanded", reviews[0].reason)
+
+
     def test_sem16_source_change_without_policy_change_is_silent(self):
         with tempfile.TemporaryDirectory() as directory:
             self._repository(directory)

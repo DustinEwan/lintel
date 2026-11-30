@@ -159,6 +159,16 @@ def detect(root, facts, config_path="lintel.toml"):
         before_data, after_data = tomllib.loads(baseline), tomllib.loads(current)
     except tomllib.TOMLDecodeError:
         return ()
+    if _expanded(
+        _values(before_data, "root_rules", "allowed"),
+        _values(after_data, "root_rules", "allowed"),
+    ):
+        location = next(iter(_added_locations(config_diff)), ("lintel.toml", 1))
+        reason = "SEM-16 root namespace allowlist expanded"
+        return (
+            SemanticReview("", location[0], location[1], reason),
+        )
+
     if not _policy_weakened(before_data, after_data):
         return ()
 
