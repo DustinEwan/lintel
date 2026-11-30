@@ -6,10 +6,11 @@ contributing to Lintel.
 
 ## Install
 
-Released binary, pinned to v1.0.0:
+Released binary, pinned to v1.0.1:
+
 
 ```sh
-curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.0/lintel-install.sh | sh
+curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.1/lintel-install.sh | sh
 lintel version --check
 ```
 
