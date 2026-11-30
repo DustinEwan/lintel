@@ -25,14 +25,15 @@ For agents, that turns "keep the architecture clean" into concrete commands and 
 
 ## Install
 
-Release 1.0.1 binaries are attached to the
-[v1.0.1 release](https://github.com/DustinEwan/lintel/releases/tag/v1.0.1).
+Release 1.1.0 binaries are attached to the
+[v1.1.0 release](https://github.com/DustinEwan/lintel/releases/tag/v1.1.0).
+
 
 The checksum-verified installer downloads the binary for the host OS and
 architecture:
 
 ```sh
-curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.1/lintel-install.sh | sh
+curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.1.0/lintel-install.sh | sh
 lintel check
 lintel version --check
 ```

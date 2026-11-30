@@ -1,3 +1,15 @@
+## 1.1.0 (2026-11-30)
+
+### Feat
+
+- add project migration command
+- add lintel update command
+
+### Fix
+
+- relock during project migration
+- harden binary updates and install docs
+
 ## 1.0.1 (2026-11-30)
 
 ### Fix

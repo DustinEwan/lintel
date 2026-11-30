@@ -6,11 +6,11 @@ contributing to Lintel.
 
 ## Install
 
-Released binary, pinned to v1.0.1:
+Released binary, pinned to v1.1.0:
 
 
 ```sh
-curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.1/lintel-install.sh | sh
+curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.1.0/lintel-install.sh | sh
 lintel version --check
 ```
 
@@ -20,11 +20,8 @@ The installer supports Linux and macOS on x86_64 and aarch64 and verifies
 `SHA256SUMS`; Windows x86_64 binaries are on the release page. `version --check`
 is advisory and never gates a check or hook.
 
-`lintel update` is unreleased and will be available in the next release. It will
-upgrade package installs and POSIX binaries. On Windows it prints the exact
-replacement steps because a running `.exe` cannot replace itself.
-
-
+`lintel update` upgrades package installs and POSIX binaries. On Windows it
+prints the exact replacement steps because a running `.exe` cannot replace itself.
 
 CI checks Python 3.11-3.13 on Ubuntu; macOS and Windows binaries are
 smoke-tested during release, not on every push.
@@ -70,11 +67,7 @@ fingerprints, CLI/JSON shapes, exit codes, and support policy—see
 | Detect stale accepted reviews | `lintel review-drift --before facts-before.json` |
 | List rules (JSON) | `lintel list-rules --format json` |
 | Advisory release check | `lintel version --check` |
-| Upgrade the installed CLI (unreleased) | `lintel update` |
-| Refresh generated guidance in an existing project | `lintel migrate` |
-
-
-
+| Upgrade the installed CLI | `lintel update` |
 
 `check --out facts.json` writes merged facts only after config and lock validation succeed. Rechecking a facts file with `--config`—the default `lintel.toml` or an explicit path—validates the lock and applies the baseline. `--policy` is fixture compatibility and skips lock and baseline handling.
 
