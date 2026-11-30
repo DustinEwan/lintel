@@ -51,6 +51,8 @@ excluded_scopes = ["fixture", "test", "example", "generated", "vendor", "install
 allowed = [
   ".github",
   ".githooks",
+  ".lintel",
+
   ".lake",
   ".omp",
   "docs",

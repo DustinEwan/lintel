@@ -1,4 +1,24 @@
 {
   "version": 1,
-  "violations": []
+  "violations": [
+    {
+      "fingerprint": "3ba19725117bf3ca674965aae8e6ea1c0cb298b60be5c018cd7aae26658487cb",
+      "rule": "semantic_review",
+      "source": "lintel.toml",
+      "location": "lintel.toml:54"
+    }
+  ],
+  "decisions": [
+    {
+      "fingerprint": "3ba19725117bf3ca674965aae8e6ea1c0cb298b60be5c018cd7aae26658487cb",
+      "decision": "compliant",
+      "reason": "Intentional root namespace expansion for the checked-in .lintel skill directory.",
+      "rule": "semantic_review",
+      "source": "lintel.toml",
+      "location": "lintel.toml:54",
+      "confidence": 1.0,
+      "model": "human",
+      "schema_version": "1"
+    }
+  ]
 }

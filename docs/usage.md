@@ -88,7 +88,8 @@ and directories:
 lintel init --preset clean --output /path/to/new-project
 ```
 
-Each scaffold includes `AGENTS.md`, `SKILL.md`, and `HARNESS_SETUP.md`.
+Each scaffold appends a Lintel section to `AGENTS.md` when absent and includes `.lintel/SKILL.md` and `HARNESS_SETUP.md`.
+
 
 ## Root namespaces
 

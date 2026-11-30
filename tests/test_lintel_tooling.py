@@ -949,6 +949,24 @@ class ScaffoldTests(unittest.TestCase):
             self.assertEqual(config_adapter.validate_config(data, directory), ())
             with open(os.path.join(directory, "lintel.baseline.json"), encoding="utf-8") as handle:
                 self.assertEqual(json.load(handle)["violations"], [])
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    os.path.join(ROOT, "lintel", "cli", "main.py"),
+                    "--root", directory,
+                    "check",
+                    "--stages", "deterministic",
+                    "--format", "json",
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout), {"violations": [], "proposals": []})
+
+
             with open(os.path.join(directory, ".gitignore"), encoding="utf-8") as handle:
                 ignored = handle.read().splitlines()
             self.assertEqual(ignored.count("lintel.cache.json"), 1)
@@ -978,7 +996,11 @@ class ScaffoldTests(unittest.TestCase):
             runtime.scaffold("clean", directory)
             runtime.scaffold("clean", directory)
             with open(instructions, encoding="utf-8") as handle:
-                self.assertEqual(handle.read(), "custom harness instructions\n")
+                self.assertEqual(
+                    handle.read(),
+                    "custom harness instructions\n\n" + agent_files.AGENTS_MD,
+                )
+
 
 
 
@@ -1751,10 +1773,11 @@ class AgentInstructionTests(unittest.TestCase):
                     self.assertEqual(handle.read(), content)
             with open(os.path.join(directory, "AGENTS.md"), encoding="utf-8") as handle:
                 self.assertIn("lintel hook", handle.read())
-            with open(os.path.join(directory, "SKILL.md"), encoding="utf-8") as handle:
+            with open(os.path.join(directory, ".lintel", "SKILL.md"), encoding="utf-8") as handle:
                 self.assertIn("lintel check", handle.read())
             with open(os.path.join(directory, "HARNESS_SETUP.md"), encoding="utf-8") as handle:
                 self.assertIn("lintel hook", handle.read())
+
 
 
 class TypeScriptGraphContributorTests(unittest.TestCase):

@@ -72,7 +72,8 @@ CHECKER_ARTIFACTS = (
 GOVERNANCE_ARTIFACTS = (
     "AGENTS.md",
     "COMPATIBILITY.md",
-    "SKILL.md",
+    ".lintel/SKILL.md",
+
     "HARNESS_SETUP.md",
 )
 

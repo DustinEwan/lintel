@@ -563,7 +563,8 @@ class LintelRuntime:
             "",
             "[root_rules]",
             "allowed = ["
-            + ", ".join(f'"{name}"' for name in (*data["directories"], "tests"))
+            + ", ".join(f'"{name}"' for name in (".lintel", *data["directories"], "tests"))
+
             + "]",
 
         ]
@@ -596,9 +597,18 @@ class LintelRuntime:
             json.dump({"version": 1, "violations": []}, handle, indent=2)
         for name, content in agent_files.FILES.items():
             path = os.path.join(root, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             if not os.path.isfile(path):
                 with open(path, "w", encoding="utf-8") as handle:
                     handle.write(content)
+            elif name == "AGENTS.md":
+                with open(path, "r", encoding="utf-8") as handle:
+                    existing = handle.read()
+                merged = agent_files.merge_agents(existing)
+                if merged != existing:
+                    with open(path, "w", encoding="utf-8") as handle:
+                        handle.write(merged)
+
         contract_lock.write_lock(
             root, config_path, checker_root=self.tool_root
         )

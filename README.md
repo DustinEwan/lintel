@@ -286,7 +286,8 @@ updates `lintel.lock`.
 
 ## Agent and harness integration
 
-`lintel init` writes short `AGENTS.md`, procedural `SKILL.md`, and fallback `HARNESS_SETUP.md` files into the scaffolded project. They describe the same deterministic workflow without importing any harness SDK.
+`lintel init` writes a short `AGENTS.md` section, a procedural `.lintel/SKILL.md`, and a fallback `HARNESS_SETUP.md` into the scaffolded project. They describe the same deterministic workflow without importing any harness SDK.
+
 
 Every harness calls one command:
 
