@@ -47,35 +47,33 @@ Source-checkout installation is for contributors; see
 [CONTRIBUTING.md](CONTRIBUTING.md). The 1.0 contract is in
 [COMPATIBILITY.md](COMPATIBILITY.md).
 
-## Formal Lean spec
-
-`lintel/Lintel.lean` is a Lean 4 model of inward dependency boundaries. It proves deterministic properties over extracted facts; `generate-lean` instantiates those facts and checks the generated module with Lean.
-
-The theorem catalog, model definitions, and generation details are in [docs/formal-spec.md](docs/formal-spec.md).
-
-`generate-lean` turns extracted facts into Lean predicates. The generated
-instance closes the same rule with a proof:
-
-```lean
-theorem generated_core_cannot_reach_outer {a b : GeneratedModule}
-    (ha : generatedCore a) (hb : ¬ generatedCore b) :
-    ¬ Path generatedDep a b :=
-  core_cannot_reach_outer generatedArchitecture ha hb
-```
-
-Trust boundary: generated Lean proves deterministic fact/policy checks only. Extraction completeness, runtime behavior, semantic judgment, typed capability choices, strict layering, and runtime/nested subsystem embeddings are not claimed as Lean theorems. `generatedNestedArchitecture` is an identity-embedding sanity instance, not a claim about repository subsystems. Scope coverage includes all scoped paths, including documentation and configuration files, not only source modules. See [docs/limitations.md](docs/limitations.md).
-
-Toolchain: Lean 4.36.0, pinned in `lintel/lean-toolchain`.
-
-Requires `lake` on `PATH`. Verify with:
+## Quickstart
 
 ```sh
-cd lintel && lake build
+lintel init --preset clean --output /path/to/new-project  # new projects only
+lintel check
+lintel check --stages deterministic --format json
+lintel check --out facts.json
+lintel check facts.json --config lintel.toml
+lintel list-rules --format json
+lintel explain core_outward
+lintel impact --module lintel.core.checker
+lintel concerns --module lintel.core.checker
+lintel review-drift --before facts-before.json
+lintel generate-lean --facts facts.json
 ```
 
-CI runs both `lake build` and the Python checker pipeline on pushes and pull requests.
+`impact`, `concerns`, and `review-drift` are read-only JSON queries over the
+same `GraphIndex` that `check` uses. They help agents plan changes, trace
+concern propagation, and detect accepted reviews whose graph context changed.
 
-## Analyzers and checker
+`--root` defaults to the current directory; set it only when running elsewhere.
+
+Full command reference, fact collection, lock/cache behavior, and implementation
+layout are in [docs/usage.md](docs/usage.md). Wire generated hooks into a
+harness with [HARNESS_SETUP.md](HARNESS_SETUP.md).
+
+## How checks work
 
 Tree-sitter analyzers emit normalized `SourceAnalysis` facts; source graph contributors derive module and dependency facts from those ASTs:
 
@@ -140,7 +138,7 @@ detailed catalog, [docs/semantic-decisions.md](docs/semantic-decisions.md) for
 the model contract, [docs/limitations.md](docs/limitations.md) for status, and
 [Glossary](#glossary) for terminology.
 
-## Deterministic vs semantic findings
+### Deterministic vs semantic findings
 
 Lintel asks two questions: **can source syntax settle this?** and, if not,
 **what is the intent behind valid syntax?** Deterministic checks answer the
@@ -171,7 +169,7 @@ These are the cases the decision model handles.
 [SEMANTIC_SCENARIOS.md](SEMANTIC_SCENARIOS.md) catalogs the full set; the next
 section walks through one.
 
-## Semantic scenarios and decision model
+## Semantic decisions and review
 
 [SEMANTIC_SCENARIOS.md](SEMANTIC_SCENARIOS.md) catalogs the constructs that
 produce `semantic_review`. This section shows what happens to one of those
@@ -271,29 +269,6 @@ lintel review <fingerprint> --decision compliant|violating|needs-human-review --
 `lintel review` is the only command that commits an accepted exception and
 updates `lintel.lock`.
 
-### Quickstart
-
-```sh
-lintel init --preset clean --output /path/to/new-project  # new projects only
-lintel check
-lintel check --out facts.json
-lintel check facts.json --config lintel.toml
-lintel impact --module lintel.core.checker
-lintel concerns --module lintel.core.checker
-lintel review-drift --before facts-before.json
-lintel generate-lean --facts facts.json
-```
-
-`impact`, `concerns`, and `review-drift` are read-only JSON queries over the
-same `GraphIndex` that `check` uses. They help agents plan changes, trace
-concern propagation, and detect accepted reviews whose graph context changed.
-
-`--root` defaults to the current directory; set it only when running elsewhere.
-
-Full command reference, fact collection, lock/cache behavior, and implementation
-layout are in [docs/usage.md](docs/usage.md). Wire generated hooks into a
-harness with [HARNESS_SETUP.md](HARNESS_SETUP.md).
-
 ## Agent and harness integration
 
 `lintel init` writes short `AGENTS.md`, procedural `SKILL.md`, and fallback `HARNESS_SETUP.md` files into the scaffolded project. They describe the same deterministic workflow without importing any harness SDK.
@@ -382,6 +357,34 @@ CLI flags override path values. Layer patterns and allowed edges are independent
 Limits are summarized here; the status catalog is [docs/limitations.md](docs/limitations.md). Unsupported syntax fails closed as `unparsed_source`, ambiguous cases produce `semantic_review`, and tree-sitter analyzers cover the registered suffixes. Exception mechanisms are in [ESCAPE_HATCHES.md](ESCAPE_HATCHES.md); ambiguity cases are in [SEMANTIC_SCENARIOS.md](SEMANTIC_SCENARIOS.md).
 
 The fixtures under `tests/fixtures/` contain deliberate violations and are useful for smoke-testing the pipeline.
+
+## Formal Lean spec
+
+`lintel/Lintel.lean` is a Lean 4 model of inward dependency boundaries. It proves deterministic properties over extracted facts; `generate-lean` instantiates those facts and checks the generated module with Lean.
+
+The theorem catalog, model definitions, and generation details are in [docs/formal-spec.md](docs/formal-spec.md).
+
+`generate-lean` turns extracted facts into Lean predicates. The generated
+instance closes the same rule with a proof:
+
+```lean
+theorem generated_core_cannot_reach_outer {a b : GeneratedModule}
+    (ha : generatedCore a) (hb : ¬ generatedCore b) :
+    ¬ Path generatedDep a b :=
+  core_cannot_reach_outer generatedArchitecture ha hb
+```
+
+Trust boundary: generated Lean proves deterministic fact/policy checks only. Extraction completeness, runtime behavior, semantic judgment, typed capability choices, strict layering, and runtime/nested subsystem embeddings are not claimed as Lean theorems. `generatedNestedArchitecture` is an identity-embedding sanity instance, not a claim about repository subsystems. Scope coverage includes all scoped paths, including documentation and configuration files, not only source modules. See [docs/limitations.md](docs/limitations.md).
+
+Toolchain: Lean 4.36.0, pinned in `lintel/lean-toolchain`.
+
+Requires `lake` on `PATH`. Verify with:
+
+```sh
+cd lintel && lake build
+```
+
+CI runs both `lake build` and the Python checker pipeline on pushes and pull requests.
 
 ## Glossary
 
