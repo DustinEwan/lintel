@@ -37,7 +37,8 @@ lintel check
 lintel version --check
 ```
 
-After upgrading, run `lintel migrate` in an existing project to refresh generated guidance.
+After upgrading, run `lintel migrate` in an existing project to refresh generated guidance and relock the contract.
+
 
 
 Installer builds cover Linux and macOS on x86_64 and aarch64; Windows x86_64

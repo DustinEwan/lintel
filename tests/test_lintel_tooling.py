@@ -1802,6 +1802,13 @@ class MigrateTests(unittest.TestCase):
                 self.assertEqual(handle.read(), agent_files.SKILL_MD)
             self.assertFalse(os.path.isfile(os.path.join(directory, "SKILL.md")))
             self.assertEqual(runtime.migrate(), ())
+            with open(os.path.join(directory, "lintel.toml"), "w", encoding="utf-8") as handle:
+                handle.write('version = 1\n[paths]\ncore_root = "core"\n')
+            runtime = LintelRuntime(directory)
+            runtime.scaffold("clean", directory)
+            runtime.migrate()
+            self.assertEqual(runtime.verify_lock("lintel.toml", True), ())
+
 
 
 

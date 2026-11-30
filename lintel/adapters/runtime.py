@@ -652,5 +652,9 @@ class LintelRuntime:
         if os.path.isfile(legacy_skill):
             os.remove(legacy_skill)
             updated.append("SKILL.md")
+        config_path = os.path.join(root, DEFAULT_CONFIG)
+        if os.path.isfile(config_path):
+            contract_lock.write_lock(root, config_path, checker_root=self.tool_root)
+
         return tuple(updated)
 
