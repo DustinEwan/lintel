@@ -1,3 +1,10 @@
+## 1.0.1 (2026-11-30)
+
+### Fix
+
+- **review**: flag root allowlist expansion
+- **checker**: reject undeclared root namespaces
+
 ## 1.0.0 (2026-11-29)
 
 First public release.
@@ -54,3 +61,4 @@ First public release.
 ### Refactor
 
 - build all graph facts from tree-sitter ASTs
+
