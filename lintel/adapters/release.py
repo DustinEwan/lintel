@@ -145,7 +145,9 @@ def update_binary(latest, executable):
     sums_url = urls.get("SHA256SUMS")
     if not asset_url or not sums_url:
         raise ReleaseError(f"release is missing {asset} or SHA256SUMS")
-    with tempfile.TemporaryDirectory() as directory:
+    target_dir = os.path.dirname(os.path.abspath(executable))
+    with tempfile.TemporaryDirectory(dir=target_dir) as directory:
+
         asset_path = os.path.join(directory, asset)
         sums_path = os.path.join(directory, "SHA256SUMS")
         for url, path in ((asset_url, asset_path), (sums_url, sums_path)):
@@ -167,8 +169,11 @@ def update_binary(latest, executable):
             actual = hashlib.sha256(handle.read()).hexdigest()
         if actual != expected:
             raise ReleaseError("update checksum mismatch")
-        os.chmod(asset_path, 0o755)
-        os.replace(asset_path, executable)
+        try:
+            os.replace(asset_path, executable)
+        except OSError as error:
+            raise ReleaseError(f"could not replace executable: {error}") from error
+
 
 
 def upgrade_package():

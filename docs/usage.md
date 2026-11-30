@@ -13,6 +13,8 @@ Released binary, pinned to v1.0.1:
 curl -fsSL https://github.com/DustinEwan/lintel/releases/download/v1.0.1/lintel-install.sh | sh
 lintel version --check
 lintel update
+```
+
 
 
 The installer supports Linux and macOS on x86_64 and aarch64 and verifies
