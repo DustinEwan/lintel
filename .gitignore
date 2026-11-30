@@ -8,3 +8,5 @@ build/
 dist/
 *.spec
 *.egg-info/
+
+/RELEASE_PLAN.md
